@@ -305,7 +305,9 @@
         <button type="button" class="g" data-ppage="${c.id}:${page - 1}" ${page === 1 ? "disabled" : ""}>‹ Prev</button>
         <span>Page ${page} of ${pageCount}</span>
         <button type="button" class="g" data-ppage="${c.id}:${page + 1}" ${page === pageCount ? "disabled" : ""}>Next ›</button></div>` : "";
-    const rows = visible.map((p) => `<tr><td>${photosOf(p)[0] ? `<img src="${esc(photosOf(p)[0])}" alt="">` : ""}</td>
+    const editingId = state.pform?.catId === c.id ? state.pform.id : null;
+    const hideTable = Boolean(editingId && visible.length === 1 && visible[0].id === editingId);
+    const rows = visible.map((p) => `<tr${p.id === editingId ? ' class="editing-hide" hidden' : ""}><td>${photosOf(p)[0] ? `<img src="${esc(photosOf(p)[0])}" alt="">` : ""}</td>
       <td><b>${esc(p.name)}</b><br><small>${esc(p.name_ur)}</small>${p.code || p.brand_name ? `<br><small>${esc([p.brand_name, p.code ? "Code: " + p.code : ""].filter(Boolean).join(" · "))}</small>` : ""}${p.product_variants?.length ? `<br>${colorDots(p.product_variants)}` : ""}</td>
       <td>${p.discounted_price ? `<s>${p.price}</s> <b>${p.discounted_price}</b>` : (p.price ?? "—")}</td>
       <td>${p.product_variants?.length
@@ -324,7 +326,7 @@
       </div>
       <div class="cat-body" ${open ? "" : "hidden"}>
         <div id="slot-${c.id}"></div>
-        ${items.length ? `<table><thead><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${rows}</tbody></table>${pager}`
+        ${items.length ? `<table${hideTable ? ' class="editing-hide" hidden' : ""}><thead><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${rows}</tbody></table>${pager}`
                        : '<p class="muted">No products yet. Use “+ Add product”.</p>'}
       </div></div>`;
   }
@@ -520,6 +522,7 @@
     setGallery([]);
     $("#pf").reset(); $("#pid").value = "";
     $("#form-holder").append($("#pf"));
+    document.querySelectorAll("#cat-list .editing-hide").forEach((el) => { el.hidden = false; el.classList.remove("editing-hide"); });
   }
 
   const must = ({ error, data }) => { if (error) throw new Error(error.message); return data; };
