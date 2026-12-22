@@ -9,7 +9,7 @@ button{width:auto;cursor:pointer;background:#d6b46a;color:#2a0710;border:0;font-
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #6a2c3a;text-align:left;vertical-align:middle}
 td img{width:44px;height:44px;object-fit:cover;border-radius:6px}td.a{white-space:nowrap;text-align:right}td.a button{margin-left:6px;padding:6px 10px}
 #login{max-width:340px;margin:12vh auto;display:grid;gap:10px}.msg{color:#ff9a8a;min-height:18px}.ok{color:#7fd18b}
-.bar{display:flex;gap:8px;align-items:center}.bar select{min-width:170px}
+.bar{display:flex;gap:8px;align-items:center}.bar select{min-width:170px}.bar .brand-name{color:#cdb0a4;font-weight:600;white-space:nowrap}
 [hidden]{display:none!important}
 .img-row{display:flex;align-items:center;gap:10px}.img-row img{width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #6a2c3a}
 

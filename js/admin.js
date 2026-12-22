@@ -3,6 +3,7 @@
   "use strict";
 
   const CFG = window.STORE_CONFIG || {};
+  const SLUG = new URLSearchParams(location.search).get("brand") || CFG.BRAND_SLUG || "";
   const $ = (sel) => document.querySelector(sel);
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
@@ -15,7 +16,6 @@
   // pform = { catId, id } while the product form is open (id is null when adding)
   const ADMIN_PAGE_SIZE = 10;                       // products shown per page inside each category
   const state = { pages: {}, brands: [], cats: [], prods: [], bid: null, openId: null, pform: null };
-  try { state.bid = localStorage.getItem("admin_brand"); } catch { /* ignore */ }
   const currentBrand = () => state.brands.find((b) => b.id === state.bid);
 
   /* ---------- UI helpers ---------- */
@@ -49,7 +49,8 @@
     const b = await sb.from("brands").select("*").order("name");
     if (b.error) return say(b.error.message);
     state.brands = b.data;
-    if (!currentBrand()) state.bid = state.brands[0]?.id || null;
+    const match = SLUG ? state.brands.find((x) => x.slug === SLUG) : null;
+    state.bid = match ? match.id : (SLUG ? null : state.brands[0]?.id || null);
     let cats = [], prods = [];
     if (state.bid) {
       const c = await sb.from("categories").select("*").eq("brand_id", state.bid).order("sort");
@@ -70,6 +71,12 @@
   /* ---------- Product photos: several per product, first one is the main photo ---------- */
   const MAX_PHOTOS = 8;
   const photosOf = (p) => (Array.isArray(p.images) && p.images.length ? p.images : (p.image_url ? [p.image_url] : []));
+  // Common photos only: with color variants, image_url mirrors the first color's photo and must not fill the common gallery.
+  const commonPhotosOf = (p) => {
+    if (Array.isArray(p.images) && p.images.length) return p.images;
+    if (Array.isArray(p.product_variants) && p.product_variants.length) return [];
+    return p.image_url ? [p.image_url] : [];
+  };
   state.gallery = [];
   state.variants = [];                                  // [{ url } for saved photos | { file, preview } for new ones]
 
@@ -273,14 +280,18 @@
 
   /* ---------- Render ---------- */
   function render() {
-    $("#brand").innerHTML = state.brands.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("") || '<option value="">No brand yet</option>';
-    $("#brand").value = state.bid || "";
-    if (!state.bid) showTab("b");
+    const brand = currentBrand();
+    $("#brand").textContent = brand ? brand.name : (SLUG || "No brand yet");
+    if (!state.bid) {
+      showTab("b");
+      if (SLUG) say(`Brand "${SLUG}" not found. Create it below.`);
+    }
 
     $("#form-holder").append($("#pf"));      // rescue the product form before the list is rebuilt
     $("#cat-list").innerHTML = state.cats.map(categoryHtml).join("") || '<p class="muted">No categories yet. Use “+ Add category”.</p>';
     if (state.pform) placeProductForm();
-    fillBrandForm(currentBrand());
+    fillBrandForm(brand);
+    if (!brand && SLUG) $("#bsl").value = SLUG;
   }
 
   function categoryHtml(c) {
@@ -395,6 +406,8 @@
     $("#bf").reset();
     $("#bid").value = b.id || "";
     for (const [sel, col] of Object.entries(BRAND_TEXT)) $(sel).value = b[col] || "";
+    $("#bdc").value = b.delivery_charge ?? "";
+    $("#bfdm").value = b.free_delivery_min ?? "";
     $("#bpk").value = (b.perks || []).join("\n");
     for (const [, pv, col] of BRAND_IMAGES) { $(pv).hidden = !b[col]; if (b[col]) $(pv).src = b[col]; }
     fillTheme(b.theme || null);
@@ -412,6 +425,13 @@
       if (row[key] && !/^https?:\/\//i.test(row[key])) return say("Social links must start with https://");
     }
     try { row.theme = collectTheme(); } catch (err) { return say(err.message); }
+    const dcRaw = val("#bdc"), fdmRaw = val("#bfdm");
+    const dc = dcRaw === "" ? null : Number(dcRaw);
+    const fdm = fdmRaw === "" ? null : Number(fdmRaw);
+    if (dc != null && (!Number.isFinite(dc) || dc < 0)) return say("Delivery charges must be 0 or higher.");
+    if (fdm != null && (!Number.isFinite(fdm) || fdm < 0)) return say("Free delivery amount must be 0 or higher.");
+    row.delivery_charge = dc;
+    row.free_delivery_min = fdm;
     row.perks = val("#bpk").split("\n").map((s) => s.trim()).filter(Boolean);
     try {
       const existing = currentBrand() || {};
@@ -428,7 +448,6 @@
       const { data, error } = await sb.from("brands").insert(row).select().single();
       if (error) return say(error.message);
       state.bid = data.id;
-      try { localStorage.setItem("admin_brand", state.bid); } catch { /* ignore */ }
     }
     say("Brand saved.", true);
     load();
@@ -489,7 +508,7 @@
       $("#pp").value = p.price ?? ""; $("#pd2").value = p.discounted_price ?? ""; $("#ps2").value = Number(p.stock) || 0; $("#prs").value = p.can_restock === false ? "0" : "1";
     }
     setVariants(variantsOfProduct(p));
-    setGallery(p ? photosOf(p).map((url) => ({ url, preview: url })) : []);
+    setGallery(p ? commonPhotosOf(p).map((url) => ({ url, preview: url })) : []);
     slot.append(form);
     $("#pn").focus();
     form.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -604,12 +623,6 @@
   $("#out").addEventListener("click", signOut);
   $("#tb").addEventListener("click", () => showTab("b"));
   $("#tc").addEventListener("click", () => state.bid && showTab("c"));
-  $("#brand").addEventListener("change", () => {
-    closeCategoryForm(); closeProductForm(); state.openId = null;
-    state.bid = $("#brand").value;
-    try { localStorage.setItem("admin_brand", state.bid); } catch { /* ignore */ }
-    load();
-  });
   $("#theme-default").addEventListener("change", () => { $("#theme-box").hidden = $("#theme-default").checked; });
   $("#theme-box").addEventListener("input", onThemeInput);
   $("#bnew").addEventListener("click", () => { fillBrandForm({}); $("#bn").focus(); });

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=26">
+  <link rel="stylesheet" href="css/admin.css?v=27">
 </head>
 <body>
 <div class="w" id="login">
@@ -18,7 +18,7 @@
 
 <div class="w" id="app" hidden>
   <div class="top"><h1>Admin</h1>
-    <div class="bar"><select id="brand" aria-label="Brand"></select><button class="g" id="out" type="button">Sign out</button></div>
+    <div class="bar"><span id="brand" class="brand-name" aria-label="Brand"></span><button class="g" id="out" type="button">Sign out</button></div>
   </div>
   <div class="tabs"><button id="tb" type="button">Brand</button><button id="tc" class="on" type="button">Categories &amp; Products</button></div>
   <div class="msg" id="m" role="status"></div>
@@ -40,6 +40,8 @@
       <div class="full"><label for="bft">Footer text (one line per row)</label><textarea id="bft" rows="3"></textarea></div>
       <div class="full"><label for="bab">About text</label><textarea id="bab" rows="3"></textarea></div>
       <div class="full"><label for="brs">Restock note for “on request” items (e.g. Usually ready in 5–7 days)</label><input id="brs"></div>
+      <div><label for="bdc">Delivery charges (optional; blank or 0 = free)</label><input id="bdc" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 300"></div>
+      <div><label for="bfdm">Free delivery from order amount (optional; blank = always charge)</label><input id="bfdm" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 5000"></div>
       <div class="full"><label for="bpk">Highlights under the banner (one per line)</label><textarea id="bpk" rows="4"></textarea></div>
       <div class="full"><label>Brand colors</label>
         <label class="chk"><input type="checkbox" id="theme-default"> Use the built-in default colors</label>
@@ -92,6 +94,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=26"></script>
-<script src="js/admin.js?v=26"></script>
+<script src="js/admin.js?v=27"></script>
 </body>
 </html>

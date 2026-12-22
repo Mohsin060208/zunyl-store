@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Nastaliq+Urdu:wght@500;700&family=Poppins:wght@400;500;600&display=swap">
   <style>html{background:var(--bg)}</style>
   <script src="config.js?v=26"></script>
-  <link rel="stylesheet" href="css/store.css?v=26">
+  <link rel="stylesheet" href="css/store.css?v=27">
   <script src="js/theme-init.js?v=26"></script>
 </head>
 <body class="loading">
@@ -48,6 +48,7 @@
       <p class="ur" id="brand-ur" hidden></p>
       <div class="slogan" id="slogan" hidden></div>
       <a class="btn hero-cta" href="#shop">Shop Collection</a>
+      <div class="delivery-info" id="delivery-info" hidden></div>
     </div>
   </section>
 
@@ -146,6 +147,11 @@
   <div class="ah">Your Cart<button class="x" id="close-cart" type="button" aria-label="Close">×</button></div>
   <div class="items" id="items"></div>
   <div class="af" id="checkout">
+    <div class="calc" id="calc" hidden>
+      <div class="row" id="subtotal-row" hidden><span>Subtotal</span><span id="subtotal"></span></div>
+      <div class="row" id="delivery-row" hidden><span>Delivery</span><span id="delivery"></span></div>
+      <div class="free-hint" id="free-delivery-hint" hidden></div>
+    </div>
     <div class="tot" id="total-row" hidden><span>Total</span><span id="total"></span></div>
     <input id="f-name" placeholder="Your name *" autocomplete="name">
     <input id="f-phone" placeholder="Phone number" autocomplete="tel" inputmode="tel">
@@ -156,6 +162,6 @@
   </div>
 </aside>
 
-<script src="js/store.js?v=26"></script>
+<script src="js/store.js?v=27"></script>
 </body>
 </html>

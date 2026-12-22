@@ -23,6 +23,8 @@ alter table brands add column if not exists about_text text;
 alter table brands add column if not exists footer_text text;
 alter table brands add column if not exists perks text[];             -- highlights under the banner
 alter table brands add column if not exists restock_note text;        -- e.g. "Usually ready in 5–7 days"
+alter table brands add column if not exists delivery_charge numeric;     -- optional flat delivery charge (blank or 0 = free)
+alter table brands add column if not exists free_delivery_min numeric;   -- optional order subtotal that makes delivery free (blank = always charge)
 alter table brands add column if not exists instagram_url text;
 alter table brands add column if not exists tiktok_url text;
 alter table brands add column if not exists facebook_url text;
@@ -30,6 +32,14 @@ alter table brands add column if not exists theme jsonb;               -- brand 
 alter table brands add column if not exists logo_url text;
 alter table brands add column if not exists banner_url text;
 alter table brands add column if not exists banner_mobile_url text;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'brands_delivery_nonneg') then
+    alter table brands add constraint brands_delivery_nonneg
+      check ((delivery_charge is null or delivery_charge >= 0) and (free_delivery_min is null or free_delivery_min >= 0));
+  end if;
+end $$;
 
 create table if not exists categories(
   id uuid primary key default gen_random_uuid(),
@@ -103,7 +113,11 @@ begin
 end $$;
 
 -- products created before multi-photo support: turn their single photo into a one-item gallery
-update products set images = jsonb_build_array(image_url) where image_url is not null and images = '[]'::jsonb;
+-- (skip products that already have color variants, where image_url only mirrors the first color's main photo)
+update products set images = jsonb_build_array(image_url)
+where image_url is not null
+  and images = '[]'::jsonb
+  and not exists (select 1 from product_variants v where v.product_id = products.id);
 
 -- ---------- 2. Security (everyone can read, only signed-in admin can write) ----------
 alter table brands enable row level security;
@@ -165,17 +179,19 @@ update brands set
 where slug = 'malabis' and not exists (select 1 from brands where slug = 'zunyl');
 
 -- 2) On a brand-new database the brand row is created. It is never overwritten or refilled on re-runs.
-insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, perks)
+insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, delivery_charge, free_delivery_min, perks)
 values ('zunyl', 'ZUNYL by Basher', 'Fabrics that speak your style', '923356317319', '0335 6317319',
         E'House # 46, Street # 3, Block I\nNear Red Wood Girls Campus\nNew City Phase 2, Wah Cantt',
         'More Than Fabric',
         'ZUNYL by Basher brings you premium unstitched suits with fresh, unique prints for every occasion. Same fabric, different stories – yours.',
-        'QUALITY | COMFORT | ELEGANCE', 'Usually ready in 5–7 days',
+        'QUALITY | COMFORT | ELEGANCE', 'Usually ready in 5–7 days', 300, 5000,
         array['Premium Quality','Latest Designs','Affordable Prices','Because You Deserve The Best'])
 on conflict (slug) do nothing;
 
--- only the newest field gets a default on an existing brand (other empty fields can be filled in the admin app)
+-- only the newest fields get defaults on an existing brand (other empty fields can be filled in the admin app)
 update brands set restock_note = 'Usually ready in 5–7 days' where slug = 'zunyl' and restock_note is null;
+update brands set delivery_charge = 300 where slug = 'zunyl' and delivery_charge is null;
+update brands set free_delivery_min = 5000 where slug = 'zunyl' and free_delivery_min is null;
 
 -- categories that exist from an older version without a brand belong to ZUNYL
 update categories set brand_id = (select id from brands where slug = 'zunyl') where brand_id is null;

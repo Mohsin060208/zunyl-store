@@ -53,6 +53,12 @@ aside.on{transform:none}
 .af{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:8px}
 .af input,.af textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:10px;font:14px Poppins}
 .af .btn{background:#25d366;color:#04200e;width:100%;text-align:center}
+.delivery-info{width:fit-content;max-width:100%;margin:18px auto 0;padding:7px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--m2);background:var(--card)}
+.calc{display:grid;gap:4px;font-size:13px;color:var(--m1);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.calc .row{display:flex;justify-content:space-between}
+.calc .is-free{color:var(--gold);font-weight:600}
+.free-hint{font-size:12px;color:var(--m2);margin-top:2px}
+.free-hint.ok{color:var(--gold);font-weight:500}
 .tot{display:flex;justify-content:space-between;font-weight:600}
 .err{color:var(--err);font-size:12px;min-height:16px}
 .sw img{width:100%;height:100%;object-fit:cover;display:block}.card.cat{cursor:pointer}.card.cat:hover{border-color:var(--gold)}.card .btn[disabled]{opacity:.4;cursor:not-allowed}

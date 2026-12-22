@@ -293,6 +293,16 @@
     $("#perks").innerHTML = perks.map((p) => `<div>${esc(p)}</div>`).join("");
     $("#perks-wrap").hidden = !perks.length;
 
+    // Delivery info
+    const dInfo = deliveryCalc(0);
+    const delInfoEl = $("#delivery-info");
+    delInfoEl.hidden = !dInfo.hasDelivery;
+    if (dInfo.hasDelivery) {
+      delInfoEl.textContent = dInfo.freeMin
+        ? `Delivery Charges: ${money(dInfo.charge)} · Free delivery on orders ${money(dInfo.freeMin)}+`
+        : `Delivery Charges: ${money(dInfo.charge)}`;
+    }
+
     // About
     const about = text(b.about_text);
     $("#about").hidden = !about; $("#nav-about").hidden = !about;
@@ -460,6 +470,19 @@
     }
   }
 
+  function deliveryCalc(subtotal) {
+    const b = state.brand || {};
+    const rawCharge = Number(b.delivery_charge);
+    const charge = Number.isFinite(rawCharge) && rawCharge > 0 ? rawCharge : 0;
+    const rawMin = b.free_delivery_min == null || b.free_delivery_min === "" ? NaN : Number(b.free_delivery_min);
+    const freeMin = Number.isFinite(rawMin) && rawMin > 0 ? rawMin : 0;
+    const hasDelivery = charge > 0;
+    const isFree = hasDelivery && freeMin > 0 && subtotal >= freeMin;
+    const fee = hasDelivery && !isFree ? charge : 0;
+    const remaining = hasDelivery && freeMin > 0 && subtotal < freeMin ? freeMin - subtotal : 0;
+    return { hasDelivery, charge, freeMin, isFree, fee, remaining, total: subtotal + fee };
+  }
+
   function renderCart() {
     const ids = cartIds();
     $("#cart-count").textContent = ids.reduce((sum, id) => sum + state.cart[id].q, 0);
@@ -469,8 +492,32 @@
         <div class="q"><button type="button" aria-label="Decrease" data-dec="${esc(id)}">−</button><b>${c.q}</b><button type="button" aria-label="Increase" data-inc="${esc(id)}">+</button></div></div>`;
     }).join("") : '<div class="empty">Your cart is empty.</div>';
     const allPriced = ids.length > 0 && ids.every((id) => state.cart[id].p);
+    const subtotal = allPriced ? ids.reduce((s, id) => s + state.cart[id].p * state.cart[id].q, 0) : 0;
+    const d = deliveryCalc(subtotal);
+    const showDelivery = allPriced && d.hasDelivery;
+    $("#calc").hidden = !showDelivery;
+    $("#subtotal-row").hidden = !showDelivery;
+    $("#delivery-row").hidden = !showDelivery;
+    $("#free-delivery-hint").hidden = !showDelivery || !d.freeMin;
     $("#total-row").hidden = !allPriced;
-    if (allPriced) $("#total").textContent = money(ids.reduce((s, id) => s + state.cart[id].p * state.cart[id].q, 0));
+    if (allPriced) {
+      if (d.hasDelivery) {
+        $("#subtotal").textContent = money(subtotal);
+        const delEl = $("#delivery");
+        delEl.innerHTML = d.isFree
+          ? `<span class="old">${esc(money(d.charge))}</span>${esc(money(0))}`
+          : esc(money(d.fee));
+        delEl.classList.toggle("is-free", d.isFree);
+        if (d.freeMin) {
+          const hint = $("#free-delivery-hint");
+          hint.textContent = d.isFree
+            ? `Free delivery applied (orders ${money(d.freeMin)}+)`
+            : `Add ${money(d.remaining)} more for free delivery (orders ${money(d.freeMin)}+)`;
+          hint.classList.toggle("ok", d.isFree);
+        }
+      }
+      $("#total").textContent = money(d.total);
+    }
     $("#checkout").style.display = ids.length ? "grid" : "none";
     saveCart();
   }
@@ -516,15 +563,22 @@
     if (!name || !address) { error.textContent = "Please enter your name and delivery address."; return; }
     if (!state.whatsapp) { error.textContent = "Ordering is not available right now."; return; }
     error.textContent = "";
-    let total = 0, allPriced = true;
+    let subtotal = 0, allPriced = true;
     const lines = cartIds().map((id, i) => {
       const c = state.cart[id];
-      if (c.p) total += c.p * c.q; else allPriced = false;
-      return `${i + 1}. ${c.n}${c.c ? ` (${c.c.name})` : ""}${c.k ? ` [Code: ${c.k}]` : ""} x ${c.q}${c.p ? ` – ${money(c.p * c.q)}` : ""}`;
+      if (c.p) subtotal += c.p * c.q; else allPriced = false;
+      const photo = /^https?:\/\//i.test(text(c.i)) ? `\n   Photo: ${text(c.i)}` : "";
+      return `${i + 1}. ${c.n}${c.c ? ` (${c.c.name})` : ""}${c.k ? ` [Code: ${c.k}]` : ""} x ${c.q}${c.p ? ` – ${money(c.p * c.q)}` : ""}${photo}`;
     });
+    const d = deliveryCalc(subtotal);
+    const summary = allPriced && lines.length
+      ? (d.hasDelivery
+        ? ["", `Subtotal: ${money(subtotal)}`, `Delivery: ${d.isFree ? `~${money(d.charge)}~ ${money(0)}` : money(d.fee)}`, `*Total: ${money(d.total)}*`]
+        : ["", `*Total: ${money(subtotal)}*`])
+      : [];
     const msg = [
       `*New Order${state.brand.name ? " – " + state.brand.name : ""}*`, "", ...lines,
-      ...(allPriced && lines.length ? ["", `*Total: ${money(total)}*`] : []), "",
+      ...summary, "",
       `*Name:* ${name}`, ...(phone ? [`*Phone:* ${phone}`] : []), `*Address:* ${address}`,
       ...(notes ? [`*Notes:* ${notes}`] : []),
     ].join("\n");
