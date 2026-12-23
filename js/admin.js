@@ -168,10 +168,10 @@
         </div></div>`).join("");
     return `<div class="vcard" data-vi="${i}">
       <div class="crow">
-        <input type="color" class="c-pick" value="${hex}" aria-label="Pick a color">
-        <input type="text" class="c-hex" value="${esc(v.hex || hex)}" maxlength="7" placeholder="#800020" aria-label="Color code" spellcheck="false">
-        <input type="text" class="c-name" value="${esc(v.name)}" placeholder="${esc(nearestColorName(hex))}" aria-label="Color name (optional)">
-        <input type="number" class="c-stock" value="${stockInt(v.stock)}" min="0" step="1" aria-label="Stock of this color">
+        <label class="cfield cf-pick"><span class="m-lbl">Pick</span><input type="color" class="c-pick" value="${hex}" aria-label="Pick a color"></label>
+        <label class="cfield cf-hex"><span class="m-lbl">Code</span><input type="text" class="c-hex" value="${esc(v.hex || hex)}" maxlength="7" placeholder="#800020" aria-label="Color code" spellcheck="false"></label>
+        <label class="cfield cf-name"><span class="m-lbl">Name</span><input type="text" class="c-name" value="${esc(v.name)}" placeholder="${esc(nearestColorName(hex))}" aria-label="Color name (optional)"></label>
+        <label class="cfield cf-stock"><span class="m-lbl">Stock</span><input type="number" class="c-stock" value="${stockInt(v.stock)}" min="0" step="1" aria-label="Stock of this color"></label>
         <button type="button" class="d c-del" data-vrm="${i}" aria-label="Remove this color">×</button>
       </div>
       <label class="v-restock">When this color's stock is 0
@@ -307,26 +307,26 @@
         <button type="button" class="g" data-ppage="${c.id}:${page + 1}" ${page === pageCount ? "disabled" : ""}>Next ›</button></div>` : "";
     const editingId = state.pform?.catId === c.id ? state.pform.id : null;
     const hideTable = Boolean(editingId && visible.length === 1 && visible[0].id === editingId);
-    const rows = visible.map((p) => `<tr${p.id === editingId ? ' class="editing-hide" hidden' : ""}><td>${photosOf(p)[0] ? `<img src="${esc(photosOf(p)[0])}" alt="">` : ""}</td>
-      <td><b>${esc(p.name)}</b><br><small>${esc(p.name_ur)}</small>${p.code || p.brand_name ? `<br><small>${esc([p.brand_name, p.code ? "Code: " + p.code : ""].filter(Boolean).join(" · "))}</small>` : ""}${p.product_variants?.length ? `<br>${colorDots(p.product_variants)}` : ""}</td>
-      <td>${p.discounted_price ? `<s>${p.price}</s> <b>${p.discounted_price}</b>` : (p.price ?? "—")}</td>
-      <td>${p.product_variants?.length
+    const rows = visible.map((p) => `<tr${p.id === editingId ? ' class="editing-hide" hidden' : ""}><td class="pic">${photosOf(p)[0] ? `<img src="${esc(photosOf(p)[0])}" alt="">` : '<div class="ph-sm"></div>'}</td>
+      <td class="info"><b>${esc(p.name)}</b>${p.name_ur ? `<br><small>${esc(p.name_ur)}</small>` : ""}${p.code || p.brand_name ? `<br><small>${esc([p.brand_name, p.code ? "Code: " + p.code : ""].filter(Boolean).join(" · "))}</small>` : ""}${p.product_variants?.length ? `<br>${colorDots(p.product_variants)}` : ""}</td>
+      <td class="pr" data-label="Price">${p.discounted_price ? `<s>${p.price}</s> <b>${p.discounted_price}</b>` : (p.price ?? "—")}</td>
+      <td class="st" data-label="Stock">${p.product_variants?.length
         ? `<b title="Total of all colors – edit the colors inside the product">${p.product_variants.reduce((s, v) => s + stockInt(v.stock), 0)}</b><span class="muted"> · ${p.product_variants.length} colors</span>`
         : `<input class="qty" type="number" min="0" step="1" value="${Number(p.stock) || 0}" data-stock="${p.id}" aria-label="Stock quantity">`}<span class="tag-out" ${Number(p.stock) > 0 || p.product_variants?.length ? "hidden" : ""}>Out of stock · ${p.can_restock === false ? "unavailable" : "on request"}</span></td>
       <td class="a"><button type="button" class="g" data-ep="${p.id}">Edit</button><button type="button" class="d" data-dp="${p.id}">Delete</button></td></tr>`).join("");
     return `<div class="cat">
       <div class="cat-head" data-toggle="${c.id}">${thumb}
-        <div class="grow"><b>${esc(c.name)}</b><br><small>${esc(c.name_ur)} · ${items.length} product${items.length === 1 ? "" : "s"}</small></div>
+        <div class="grow"><b>${esc(c.name)}</b><br><small>${c.name_ur ? `${esc(c.name_ur)} · ` : ""}${items.length} product${items.length === 1 ? "" : "s"}</small></div>
+        <span class="chev">${open ? "▴" : "▾"}</span>
         <div class="acts">
           <button type="button" data-addp="${c.id}">+ Add product</button>
           <button type="button" class="g" data-ec="${c.id}">Edit</button>
           <button type="button" class="d" data-dc="${c.id}">Delete</button>
-          <span class="chev">${open ? "▴" : "▾"}</span>
         </div>
       </div>
       <div class="cat-body" ${open ? "" : "hidden"}>
         <div id="slot-${c.id}"></div>
-        ${items.length ? `<table${hideTable ? ' class="editing-hide" hidden' : ""}><thead><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${rows}</tbody></table>${pager}`
+        ${items.length ? `<div class="table-wrap${hideTable ? " editing-hide" : ""}"${hideTable ? " hidden" : ""}><table class="ptable"><thead><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${pager}`
                        : '<p class="muted">No products yet. Use “+ Add product”.</p>'}
       </div></div>`;
   }

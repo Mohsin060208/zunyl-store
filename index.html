@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>Store</title>
   <meta name="description" id="meta-desc" content="">
@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Noto+Nastaliq+Urdu:wght@500;700&family=Poppins:wght@400;500;600&display=swap">
   <style>html{background:var(--bg)}</style>
-  <script src="config.js?v=26"></script>
-  <link rel="stylesheet" href="css/store.css?v=27">
-  <script src="js/theme-init.js?v=26"></script>
+  <script src="config.js?v=27"></script>
+  <link rel="stylesheet" href="css/store.css?v=28">
+  <script src="js/theme-init.js?v=27"></script>
 </head>
 <body class="loading">
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -67,7 +67,7 @@
         <div class="pv-head">
           <button class="btn ghost" id="back" type="button">← All categories</button>
         <div class="toolbar" id="toolbar">
-          <div class="search"><input id="search" type="search" placeholder="Search in this category" aria-label="Search in this category" autocomplete="off" enterkeyhint="search"></div>
+          <div class="search"><input id="search" type="search" placeholder="Search designs" aria-label="Search in this category" autocomplete="off" enterkeyhint="search"></div>
           <div class="sort" id="sort-wrap">
             <label for="sort">Sort by</label>
             <select id="sort">
@@ -85,26 +85,6 @@
           <p class="lead" id="cat-sub"></p>
           <div class="grid" id="grid"></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap" id="perks-wrap" hidden><div class="perks" id="perks"></div></div>
-
-  <section id="shop">
-    <div class="wrap">
-      <div id="shop-head">
-        <h2 class="t">Our Collection</h2>
-        <p class="lead">Choose a category to see the designs.</p>
-      </div>
-      <div id="catview">
-        <div class="grid" id="cats"></div>
-      </div>
-      <div id="prodview" hidden>
-        <button class="btn ghost" id="back" type="button">← All categories</button>
-        <h2 class="t" id="cat-title" style="margin-top:22px"></h2>
-        <p class="lead" id="cat-sub"></p>
-        <div class="grid" id="grid"></div>
       </div>
     </div>
   </section>
@@ -162,6 +142,6 @@
   </div>
 </aside>
 
-<script src="js/store.js?v=27"></script>
+<script src="js/store.js?v=28"></script>
 </body>
 </html>

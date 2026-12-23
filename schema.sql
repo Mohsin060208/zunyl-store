@@ -209,20 +209,22 @@ from brands b,
 where b.slug = 'zunyl'
   and not exists (select 1 from categories c where c.brand_id = b.id);
 
-alter table categories alter column brand_id set not null;
-
 -- ---------- Starter data: Hijab Heaven (second brand) ----------
 insert into brands(slug, name, slogan, whatsapp, phone, about_title, about_text, footer_text,
-                   instagram_url, tiktok_url, perks, theme)
+                   instagram_url, tiktok_url, delivery_charge, free_delivery_min, perks, theme)
 values ('hijab-heaven', 'Hijab Heaven', 'Rooted in modesty, reaching for Jannah.', '923176355060', '0317 6355060',
         'Heaven-bound in hijab',
         'We deal in Hijabs, Naqabs & Accessories — quality pieces at affordable, negotiable prices.',
         'MODESTY · BEAUTY · ELEGANCE',
         'https://www.instagram.com/hijab_heaven6', 'https://www.tiktok.com/@hijabheaven6',
+        300, 5000,
         array['Quality Pieces','Affordable Prices','Negotiable Prices','Order on WhatsApp'],
         '{"light":{"bg":"#fbf7ee","card":"#ffffff","text":"#3a2a2f","accent":"#9c3d56","on":"#ffffff"},
           "dark":{"bg":"#241a1f","card":"#33242b","text":"#f6ebe6","accent":"#f0b7c3","on":"#2a1a22"}}'::jsonb)
 on conflict (slug) do nothing;
+
+update brands set delivery_charge = 300 where slug = 'hijab-heaven' and delivery_charge is null;
+update brands set free_delivery_min = 5000 where slug = 'hijab-heaven' and free_delivery_min is null;
 
 insert into categories(brand_id, name, sort)
 select b.id, v.name, v.sort
@@ -230,3 +232,32 @@ from brands b,
      (values ('Hijabs', 1), ('Naqabs', 2), ('Gift Boxes', 3), ('Accessories', 4)) as v(name, sort)
 where b.slug = 'hijab-heaven'
   and not exists (select 1 from categories c where c.brand_id = b.id);
+
+-- ---------- Starter data: Turaabi Fabrics (third brand) ----------
+insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, delivery_charge, free_delivery_min, perks)
+values ('turaabi', 'Turaabi Fabrics', 'Premium Fabrics for Elegant You', '923206648419', '0320 6648419',
+        E'House # 440, Ali Street, Block C, Millat Town, Faisalabad',
+        'More Than Fabric',
+        'Turaabi Fabrics brings you premium unstitched suits with fresh, unique prints for every occasion. Same fabric, different stories – yours.',
+        'STYLE | COMFORT | TRUST', 'Usually ready in 5–7 days', 300, 5000,
+        array['Premium Quality','Latest Designs','Affordable Prices','Because You Deserve The Best'])
+on conflict (slug) do nothing;
+
+update brands set restock_note = 'Usually ready in 5–7 days' where slug = 'turaabi' and restock_note is null;
+update brands set delivery_charge = 300 where slug = 'turaabi' and delivery_charge is null;
+update brands set free_delivery_min = 5000 where slug = 'turaabi' and free_delivery_min is null;
+
+insert into categories(brand_id, name, name_ur, tagline, sort)
+select b.id, v.name, v.name_ur, v.tagline, v.sort
+from brands b,
+     (values
+       ('3 PC Khaddar Suits',          '3 پیس کھدر سوٹس',        'Light | Breathable | Stylish',          1),
+       ('3 PC Linen Suits',            '3 پیس لینن سوٹس',        'Comfortable | Elegant | Classy',        2),
+       ('2 PC Khaddar Suits',          '2 پیس کھدر سوٹس',        'Trendy | Lightweight | Everyday Wear',  3),
+       ('2 PC Linen Suits',            '2 پیس لینن سوٹس',        'Soft | Sophisticated | Timeless',       4),
+       ('All Over Printed Collection', 'آل اوور پرنٹڈ کلیکشن',   'Vibrant Prints | Unique Designs',       5)
+     ) as v(name, name_ur, tagline, sort)
+where b.slug = 'turaabi'
+  and not exists (select 1 from categories c where c.brand_id = b.id);
+
+alter table categories alter column brand_id set not null;

@@ -17,7 +17,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
-  const money = (n) => `${CFG.CURRENCY} ${Number(n).toLocaleString()}`;
+  const money = (n) => `${CFG.CURRENCY}\u00a0${Number(n).toLocaleString()}`;
   // Escape, then give numbers inside Urdu text their own spacing/font so they do not stick to the script.
   const urdu = (v) => esc(v).replace(/\d+/g, (n) => `<span class="num">${n}</span>`);
   const digits = (v) => String(v ?? "").replace(/\D/g, "");
@@ -260,7 +260,8 @@
     if (bannerUrl) {
       const picture = $("#banner"), img = $("#banner-img");
       const mobile = text(b.banner_mobile_url) || (text(b.banner_url) ? "" : CFG.ASSETS.bannerMobile);
-      if (mobile) $("#banner-mobile").srcset = mobile; else $("#banner-mobile").remove();
+      const mobileEl = $("#banner-mobile");
+      if (mobile && mobileEl) mobileEl.srcset = mobile; else if (mobileEl) mobileEl.remove();
       img.alt = [name, b.slogan].filter(Boolean).join(" – ");
       title.classList.remove("show");
       title.classList.add("sr");
@@ -314,7 +315,8 @@
     const wa = digits(b.whatsapp) || state.whatsapp;
     state.whatsapp = wa;
     $("#visit-address").textContent = address; $("#visit-address").hidden = !address;
-    $("#visit-phone").textContent = phone; $("#visit-phone").href = `tel:+${digits(phone)}`; $("#visit-phone-wrap").hidden = !phone;
+    const telDigits = digits(phone);
+    $("#visit-phone").textContent = phone; $("#visit-phone").href = telDigits ? `tel:${telDigits.startsWith("0") ? telDigits : "+" + telDigits}` : "#"; $("#visit-phone-wrap").hidden = !phone;
     const link = $("#wa-link");
     link.hidden = !wa;
     if (wa) link.href = `https://wa.me/${wa}?text=${encodeURIComponent(`Hello${name ? " " + name : ""}, I'd like to know more about your collection.`)}`;
@@ -551,9 +553,14 @@
     if (line.q <= 0) delete state.cart[id];
     renderCart();
   }
+  function syncBodyScroll() {
+    const locked = $("#cart").classList.contains("on") || !$("#lightbox").hidden;
+    document.body.style.overflow = locked ? "hidden" : "";
+  }
   function toggleCart(open) {
     $("#cart").classList.toggle("on", open);
     $("#overlay").classList.toggle("on", open);
+    syncBodyScroll();
   }
 
   function sendOrder() {
@@ -603,7 +610,7 @@
     Object.assign(viewer, { urls: galleryFor(p), i: index, name: p.name });
     renderViewer();
     $("#lightbox").hidden = false;
-    document.body.style.overflow = "hidden";
+    syncBodyScroll();
     $("#lb-close").focus();
   }
   function stepViewer(delta) {
@@ -616,7 +623,7 @@
     if ($("#lightbox").hidden) return;
     $("#lightbox").hidden = true;
     $("#lb-img").removeAttribute("src");
-    document.body.style.overflow = "";
+    syncBodyScroll();
   }
 
   function bindEvents() {
@@ -636,9 +643,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { closeLightbox(); toggleCart(false); }
       const zoomImg = e.target instanceof Element && e.target.closest("img[data-zoom]");
-      if (zoomImg && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLightbox(zoomImg.dataset.pid); }
+      if (zoomImg && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLightbox(zoomImg.dataset.pid, Number(zoomImg.dataset.i) || 0); }
       if (!$("#lightbox").hidden) { if (e.key === "ArrowRight") stepViewer(1); if (e.key === "ArrowLeft") stepViewer(-1); }
-      if (zoomImg && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLightbox(zoomImg.currentSrc || zoomImg.src, zoomImg.alt); }
       const cat = e.target instanceof Element && e.target.closest("[data-cat]");
       if (cat && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCategory(cat.dataset.cat); }
     });
