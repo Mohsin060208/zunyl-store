@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin</title>
-  <link rel="stylesheet" href="css/admin.css?v=28">
+  <link rel="stylesheet" href="css/admin.css?v=29">
 </head>
 <body>
 <div class="w" id="login">
@@ -46,9 +46,9 @@
       <div class="full"><label>Brand colors</label>
         <label class="chk"><input type="checkbox" id="theme-default"> Use the built-in default colors</label>
         <div id="theme-box" class="theme-box"></div></div>
-      <div><label>Logo (round emblem, square image)</label><div class="img-row"><img id="pv-logo" alt="" hidden><input id="f-logo" type="file" accept="image/*"></div></div>
-      <div><label>Banner (wide)</label><div class="img-row"><img id="pv-banner" alt="" hidden><input id="f-banner" type="file" accept="image/*"></div></div>
-      <div><label>Mobile banner (optional)</label><div class="img-row"><img id="pv-mobile" alt="" hidden><input id="f-mobile" type="file" accept="image/*"></div></div>
+      <div><label for="f-logo">Logo (round emblem, square image)</label><div class="img-row"><div class="img-prev" id="pw-logo" hidden><img id="pv-logo" alt=""><button type="button" class="d img-rm" id="rm-logo" aria-label="Remove logo" title="Remove logo">×</button></div><input id="f-logo" type="file" accept="image/*"></div></div>
+      <div><label for="f-banner">Banner (wide)</label><div class="img-row"><div class="img-prev" id="pw-banner" hidden><img id="pv-banner" alt=""><button type="button" class="d img-rm" id="rm-banner" aria-label="Remove banner" title="Remove banner">×</button></div><input id="f-banner" type="file" accept="image/*"></div></div>
+      <div><label for="f-mobile">Mobile banner (optional)</label><div class="img-row"><div class="img-prev" id="pw-mobile" hidden><img id="pv-mobile" alt=""><button type="button" class="d img-rm" id="rm-mobile" aria-label="Remove mobile banner" title="Remove mobile banner">×</button></div><input id="f-mobile" type="file" accept="image/*"></div></div>
       <div class="full form-acts"><button type="submit">Save brand</button> <button type="button" class="g" id="bnew">+ New brand</button> <button type="button" class="d" id="bdel">Delete brand</button></div>
     </form>
   </section>
@@ -61,7 +61,7 @@
       <div><label for="cu">Name (Urdu)</label><input id="cu" dir="rtl"></div>
       <div><label for="ct">Tagline</label><input id="ct"></div>
       <div><label for="co">Sort order</label><input id="co" type="number" value="0"></div>
-      <div class="full"><label for="cpic">Category picture</label><div class="img-row"><img id="pv-cat" alt="" hidden><input id="cpic" type="file" accept="image/*"></div></div>
+      <div class="full"><label for="cpic">Category picture</label><div class="img-row"><div class="img-prev" id="pw-cat" hidden><img id="pv-cat" alt=""><button type="button" class="d img-rm" id="rm-cat" aria-label="Remove category picture" title="Remove category picture">×</button></div><input id="cpic" type="file" accept="image/*"></div></div>
       <div class="full form-acts"><button type="submit">Save category</button> <button type="button" class="g" id="cx">Cancel</button></div>
     </form>
     <div id="cat-list"></div>
@@ -94,6 +94,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=27"></script>
-<script src="js/admin.js?v=29"></script>
+<script src="js/admin.js?v=30"></script>
 </body>
 </html>

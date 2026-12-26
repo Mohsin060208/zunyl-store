@@ -335,7 +335,21 @@
   const BRAND_TEXT = { "#bn": "name", "#bsl": "slug", "#bu": "name_ur", "#bsg": "slogan", "#bw": "whatsapp", "#bph": "phone",
     "#bad": "address", "#bat": "about_title", "#bab": "about_text", "#bft": "footer_text", "#brs": "restock_note",
     "#big": "instagram_url", "#btk": "tiktok_url", "#bfb": "facebook_url" };
-  const BRAND_IMAGES = [["#f-logo", "#pv-logo", "logo_url", "logo"], ["#f-banner", "#pv-banner", "banner_url", "banner"], ["#f-mobile", "#pv-mobile", "banner_mobile_url", "banner"]];
+  const BRAND_IMAGES = [
+    ["#f-logo", "#pw-logo", "#pv-logo", "#rm-logo", "logo_url", "logo"],
+    ["#f-banner", "#pw-banner", "#pv-banner", "#rm-banner", "banner_url", "banner"],
+    ["#f-mobile", "#pw-mobile", "#pv-mobile", "#rm-mobile", "banner_mobile_url", "banner"],
+  ];
+  const imgRemoved = {};        // brand column -> true when user removed the saved image
+  const previewUrls = {};       // input selector -> active blob: URL to revoke on replace/reset
+  function setSinglePreview(inputSel, wrapSel, imgSel, url, isBlob = false) {
+    if (previewUrls[inputSel]) { URL.revokeObjectURL(previewUrls[inputSel]); delete previewUrls[inputSel]; }
+    if (isBlob && url) previewUrls[inputSel] = url;
+    const has = Boolean(url);
+    $(wrapSel).hidden = !has;
+    if (has) $(imgSel).src = url;
+    else $(imgSel).removeAttribute("src");
+  }
 
   /* ---------- Brand colors (light + dark): picker and code box stay in sync, with a live preview ---------- */
   const THEME_FIELDS = [["bg", "Background"], ["card", "Cards"], ["text", "Text"], ["accent", "Accent (buttons, prices, headings)"], ["on", "Text on accent (optional)"]];
@@ -411,7 +425,10 @@
     $("#bdc").value = b.delivery_charge ?? "";
     $("#bfdm").value = b.free_delivery_min ?? "";
     $("#bpk").value = (b.perks || []).join("\n");
-    for (const [, pv, col] of BRAND_IMAGES) { $(pv).hidden = !b[col]; if (b[col]) $(pv).src = b[col]; }
+    for (const [input, wrap, pv, , col] of BRAND_IMAGES) {
+      delete imgRemoved[col];
+      setSinglePreview(input, wrap, pv, b[col] || "");
+    }
     fillTheme(b.theme || null);
     $("#bdel").hidden = !b.id;
   }
@@ -437,9 +454,10 @@
     row.perks = val("#bpk").split("\n").map((s) => s.trim()).filter(Boolean);
     try {
       const existing = currentBrand() || {};
-      for (const [input, , col, folder] of BRAND_IMAGES) {
+      for (const [input, , , , col, folder] of BRAND_IMAGES) {
         const file = $(input).files[0];
         if (file) row[col] = await uploadImage(file, folder);
+        else if (imgRemoved[col]) row[col] = null;
         else if (id) row[col] = existing[col] ?? null;
       }
     } catch (err) { return say(err.message); }
@@ -470,12 +488,15 @@
     $("#cid").value = c?.id || ""; $("#cimg").value = c?.image_url || "";
     $("#cf-title").textContent = c ? "Edit category" : "Add category";
     if (c) { $("#cn").value = c.name; $("#cu").value = c.name_ur || ""; $("#ct").value = c.tagline || ""; $("#co").value = c.sort; }
-    $("#pv-cat").hidden = !c?.image_url;
-    if (c?.image_url) $("#pv-cat").src = c.image_url;
+    setSinglePreview("#cpic", "#pw-cat", "#pv-cat", c?.image_url || "");
     $("#cf").hidden = false; $("#cn").focus();
     $("#cf").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
-  function closeCategoryForm() { $("#cf").reset(); $("#cid").value = ""; $("#cimg").value = ""; $("#cf").hidden = true; }
+  function closeCategoryForm() {
+    $("#cf").reset(); $("#cid").value = ""; $("#cimg").value = "";
+    setSinglePreview("#cpic", "#pw-cat", "#pv-cat", "");
+    $("#cf").hidden = true;
+  }
 
   async function saveCategory(e) {
     e.preventDefault();
@@ -664,6 +685,29 @@
   $("#cadd").addEventListener("click", () => openCategoryForm());
   $("#cat-list").addEventListener("click", onListClick);
   $("#cat-list").addEventListener("change", onStockChange);
+
+  for (const [input, wrap, pv, rm, col] of BRAND_IMAGES) {
+    $(input).addEventListener("change", () => {
+      const file = $(input).files[0];
+      if (file) { delete imgRemoved[col]; setSinglePreview(input, wrap, pv, URL.createObjectURL(file), true); }
+      else setSinglePreview(input, wrap, pv, imgRemoved[col] ? "" : (currentBrand()?.[col] || ""));
+    });
+    $(rm).addEventListener("click", () => {
+      $(input).value = "";
+      imgRemoved[col] = true;
+      setSinglePreview(input, wrap, pv, "");
+    });
+  }
+  $("#cpic").addEventListener("change", () => {
+    const file = $("#cpic").files[0];
+    if (file) setSinglePreview("#cpic", "#pw-cat", "#pv-cat", URL.createObjectURL(file), true);
+    else setSinglePreview("#cpic", "#pw-cat", "#pv-cat", $("#cimg").value || "");
+  });
+  $("#rm-cat").addEventListener("click", () => {
+    $("#cpic").value = "";
+    $("#cimg").value = "";
+    setSinglePreview("#cpic", "#pw-cat", "#pv-cat", "");
+  });
 
   start();
 })();
